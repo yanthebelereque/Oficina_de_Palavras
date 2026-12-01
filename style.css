@@ -2044,3 +2044,18 @@ button, input, textarea, select {
     overflow-wrap: break-word;
     hyphens: auto;
 }
+
+
+/* ===== Ajustes: foto de destaque inteira, menu ativo ===== */
+.hero-photo img.hero-photo-natural {
+    aspect-ratio: auto;
+    height: auto;
+    max-height: 560px;
+    object-fit: contain;
+    background: #f8fafc;
+}
+.nav a.active {
+    background: #f3e8ff;
+    color: #7c3aed;
+    font-weight: 700;
+}
