@@ -28,80 +28,110 @@
         </h1>
 
         <p>
-            Mensuração da avaliação interdimensional — 2ª Avaliação (Novembro de 2026). Os dados demonstram
-            avanços significativos e pontos de atenção em cada dimensão avaliada.
+            Os dados apresentados representam o acompanhamento da aprendizagem ao longo do ano, organizado por
+            bimestre, e a avaliação interdimensional de novembro de 2026.
         </p>
     </section>
 
     <section class="evaluation">
         <div class="tabs">
-            <button type="button" role="tab" aria-selected="true" class="tab active" onclick="mostrarAba('leitura', this)">
-                Leitura
+            <button type="button" role="tab" aria-selected="true" class="tab active" onclick="mostrarAba('b1', this)">
+                1º Bimestre
             </button>
-            <button type="button" role="tab" aria-selected="false" class="tab" onclick="mostrarAba('escrita', this)">
-                Escrita
+            <button type="button" role="tab" aria-selected="false" class="tab" onclick="mostrarAba('b2', this)">
+                2º Bimestre
             </button>
-            <button type="button" role="tab" aria-selected="false" class="tab" onclick="mostrarAba('pensamento', this)">
-                Pensamento
+            <button type="button" role="tab" aria-selected="false" class="tab" onclick="mostrarAba('b3', this)">
+                3º Bimestre
             </button>
-            <button type="button" role="tab" aria-selected="false" class="tab" onclick="mostrarAba('oralidade', this)">
-                Oralidade
+            <button type="button" role="tab" aria-selected="false" class="tab" onclick="mostrarAba('inter', this)">
+                Avaliação interdimensional
             </button>
         </div>
 
-        <div id="leitura" class="tab-content active">
+        <div id="b1" class="tab-content active">
             <h2>
-                Avaliação de Leitura
+                1º Bimestre — Indicadores de Aprendizagem
             </h2>
 
             <p>
-                Resultado da 2ª avaliação: proporção de crianças que realizam e que realizam parcialmente as habilidades de leitura.
+                Notas por turma e média em Língua Portuguesa e Matemática na avaliação do 1º bimestre de 2026.
             </p>
-
-            <div class="chart-container">
-                <canvas id="graficoLeitura"></canvas>
+            <div class="info-chips"><span>Participação: 100% (1ºA e 1ºB)</span><span>Média Língua Portuguesa: 8,55</span><span>Média Matemática: 8,20</span></div>
+            <div class="chart-grid">
+            <div class="chart-box">
+                <h3>Notas por turma</h3>
+                <div class="chart-container">
+                    <canvas id="b1Notas"></canvas>
+                </div>
+            </div>
             </div>
         </div>
 
-        <div id="escrita" class="tab-content">
+        <div id="b2" class="tab-content">
             <h2>
-                Avaliação de Escrita
+                2º Bimestre — Proficiência dos 1º anos
             </h2>
 
             <p>
-                Resultado da 2ª avaliação: proporção de crianças que realizam e que realizam parcialmente as habilidades de escrita.
+                Notas por turma e percentual de estudantes por nível de proficiência na avaliação do 2º bimestre de 2026.
             </p>
-
-            <div class="chart-container">
-                <canvas id="graficoEscrita"></canvas>
+            <div class="info-chips"><span>Participação: 100% (1ºA e 1ºB)</span><span>Média Língua Portuguesa: 8,90</span><span>Média Matemática: 9,14</span><span>Rede adequado + avançado: LP 40,17% · Mat 61,41%</span><span>Meta de desempenho: 50%</span></div>
+            <div class="chart-grid">
+            <div class="chart-box">
+                <h3>Notas por turma</h3>
+                <div class="chart-container">
+                    <canvas id="b2Notas"></canvas>
+                </div>
+            </div>
+            <div class="chart-box">
+                <h3>Níveis de proficiência (%)</h3>
+                <div class="chart-container">
+                    <canvas id="b2Niveis"></canvas>
+                </div>
+            </div>
             </div>
         </div>
 
-        <div id="pensamento" class="tab-content">
+        <div id="b3" class="tab-content">
             <h2>
-                Avaliação de Pensamento
+                3º Bimestre — Proficiência dos 1º anos
             </h2>
 
             <p>
-                Resultado da 2ª avaliação: proporção de crianças que realizam e que realizam parcialmente as habilidades de pensamento lógico.
+                Notas por turma e percentual de estudantes por nível de proficiência na avaliação do 3º bimestre de 2026.
             </p>
-
-            <div class="chart-container">
-                <canvas id="graficoPensamento"></canvas>
+            <div class="info-chips"><span>Participação: 100% (1ºA e 1ºB)</span><span>Média Língua Portuguesa: 9,63</span><span>Média Matemática: 9,40</span><span>Rede adequado + avançado: LP 21,07% · Mat 28,60%</span><span>Meta de desempenho: 50%</span></div>
+            <div class="chart-grid">
+            <div class="chart-box">
+                <h3>Notas por turma</h3>
+                <div class="chart-container">
+                    <canvas id="b3Notas"></canvas>
+                </div>
+            </div>
+            <div class="chart-box">
+                <h3>Níveis de proficiência (%)</h3>
+                <div class="chart-container">
+                    <canvas id="b3Niveis"></canvas>
+                </div>
+            </div>
             </div>
         </div>
 
-        <div id="oralidade" class="tab-content">
+        <div id="inter" class="tab-content">
             <h2>
-                Avaliação de Oralidade
+                Avaliação interdimensional — 2ª Avaliação (Novembro de 2026)
             </h2>
 
             <p>
-                Resultado da 2ª avaliação: proporção de crianças que realizam e que realizam parcialmente as habilidades de oralidade.
+                Percentual de crianças que realizam e que realizam parcialmente as habilidades de cada dimensão.
+                Os dados demonstram avanços significativos e pontos de atenção em cada dimensão avaliada.
             </p>
-
-            <div class="chart-container">
-                <canvas id="graficoOralidade"></canvas>
+            <div class="chart-grid">
+                <div class="chart-box"><h3>Leitura</h3><div class="chart-container"><canvas id="gLeitura"></canvas></div></div>
+                <div class="chart-box"><h3>Escrita</h3><div class="chart-container"><canvas id="gEscrita"></canvas></div></div>
+                <div class="chart-box"><h3>Pensamento</h3><div class="chart-container"><canvas id="gPensamento"></canvas></div></div>
+                <div class="chart-box"><h3>Oralidade</h3><div class="chart-container"><canvas id="gOralidade"></canvas></div></div>
             </div>
         </div>
     </section>
@@ -119,6 +149,80 @@
 </footer>
 
 <script>
+    const criados = {};
+
+    const opcoesBase = function (max, sufixo) {
+        return {
+            responsive: true,
+            maintainAspectRatio: false,
+            scales: {
+                y: {
+                    beginAtZero: true,
+                    max: max,
+                    ticks: { callback: function (v) { return v + sufixo; } }
+                }
+            },
+            plugins: { legend: { position: "bottom" } }
+        };
+    };
+
+    function barras(id, labels, datasets, max, sufixo) {
+        return new Chart(document.getElementById(id), {
+            type: "bar",
+            data: { labels: labels, datasets: datasets.map(function (d) { d.borderRadius = 8; return d; }) },
+            options: opcoesBase(max, sufixo)
+        });
+    }
+
+    const AZUL = "#4A90E2", LARANJA = "#F4C542", VERDE = "#62B67A", ROSA = "#E88BC2";
+
+    function notas(id, lp, mat) {
+        barras(id, ["1ºA", "1ºB", "Média"], [
+            { label: "Língua Portuguesa", data: lp, backgroundColor: AZUL },
+            { label: "Matemática", data: mat, backgroundColor: LARANJA }
+        ], 10, "");
+    }
+
+    function niveis(id, abaixo, adequado) {
+        barras(id, ["Língua Portuguesa", "Matemática"], [
+            { label: "Abaixo do básico + Básico", data: abaixo, backgroundColor: "#F4A3A3" },
+            { label: "Adequado + Avançado", data: adequado, backgroundColor: VERDE }
+        ], 100, "%");
+    }
+
+    function dimensao(id, realiza, parcial, cor1, cor2) {
+        barras(id, ["Realiza", "Parcial"], [
+            { label: "Desenvolvimento (%)", data: [realiza, parcial], backgroundColor: [cor1, cor2] }
+        ], 100, "%");
+    }
+
+    const construtores = {
+        b1: function () {
+            notas("b1Notas", [7.8, 9.3, 8.55], [7.9, 8.5, 8.2]);
+        },
+        b2: function () {
+            notas("b2Notas", [9.4, 8.4, 8.9], [9.1, 9.2, 9.14]);
+            niveis("b2Niveis", [27.12, 25.42], [72.88, 74.58]);
+        },
+        b3: function () {
+            notas("b3Notas", [9.4, 9.8, 9.63], [9.0, 9.9, 9.4]);
+            niveis("b3Niveis", [18.33, 21.67], [81.67, 78.33]);
+        },
+        inter: function () {
+            dimensao("gLeitura", 92.1, 7.9, "#4A90E2", "#8CC8F2");
+            dimensao("gEscrita", 90.5, 9.5, "#F4C542", "#FAE090");
+            dimensao("gPensamento", 86.7, 13.3, "#62B67A", "#9DDBAA");
+            dimensao("gOralidade", 93.3, 6.7, "#E88BC2", "#F4B9DC");
+        }
+    };
+
+    function garantirGraficos(nomeAba) {
+        if (!criados[nomeAba]) {
+            criados[nomeAba] = true;
+            construtores[nomeAba]();
+        }
+    }
+
     function mostrarAba(nomeAba, botaoClicado) {
         const conteudos = document.querySelectorAll(".tab-content");
         const botoes = document.querySelectorAll(".tab");
@@ -130,36 +234,10 @@
             botao.classList.toggle("active", ativo);
             botao.setAttribute("aria-selected", ativo ? "true" : "false");
         });
+        garantirGraficos(nomeAba);
     }
 
-    function criarGrafico(idCanvas, realiza, parcial, cor1, cor2) {
-        return new Chart(document.getElementById(idCanvas), {
-            type: "bar",
-            data: {
-                labels: ["Realiza", "Parcial"],
-                datasets: [{
-                    label: "Desenvolvimento (%)",
-                    data: [realiza, parcial],
-                    backgroundColor: [cor1, cor2],
-                    borderRadius: 8
-                }]
-            },
-            options: {
-                responsive: true,
-                scales: {
-                    y: {
-                        beginAtZero: true,
-                        max: 100
-                    }
-                }
-            }
-        });
-    }
-
-    criarGrafico("graficoLeitura", 92.1, 7.9, "#4A90E2", "#8CC8F2");
-    criarGrafico("graficoEscrita", 90.5, 9.5, "#F4C542", "#FAE090");
-    criarGrafico("graficoPensamento", 86.7, 13.3, "#62B67A", "#9DDBAA");
-    criarGrafico("graficoOralidade", 93.3, 6.7, "#E88BC2", "#F4B9DC");
+    garantirGraficos("b1");
 </script>
 
 </body>
