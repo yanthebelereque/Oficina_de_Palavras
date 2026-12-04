@@ -11,7 +11,9 @@
 <body>
 
 <header class="header">
-    <nav class="nav" aria-label="Navegação principal">
+    <a class="logo" href="site.html#inicio">Oficina de Palavras</a>
+
+<nav class="nav" aria-label="Navegação principal">
         <a href="site.html#inicio">Início</a>
         <a href="site.html#projeto">O Projeto</a>
         <a href="site.html#atividades">Atividades</a>
@@ -35,7 +37,10 @@
 
     <section class="evaluation">
         <div class="tabs">
-            <button type="button" role="tab" aria-selected="true" class="tab active" onclick="mostrarAba('b1', this)">
+            <button type="button" role="tab" aria-selected="true" class="tab active" onclick="mostrarAba('evol', this)">
+                Evolução da aprendizagem
+            </button>
+            <button type="button" role="tab" aria-selected="false" class="tab" onclick="mostrarAba('b1', this)">
                 1º Bimestre
             </button>
             <button type="button" role="tab" aria-selected="false" class="tab" onclick="mostrarAba('b2', this)">
@@ -49,7 +54,38 @@
             </button>
         </div>
 
-        <div id="b1" class="tab-content active">
+        <div id="evol" class="tab-content active">
+            <h2>
+                Evolução da aprendizagem
+            </h2>
+
+            <p>
+                Comparativo das avaliações interdimensionais — categoria “Realiza” (maio/2026 e novembro/2026).
+            </p>
+
+            <div class="chart-box">
+                <h3>Percentual de crianças na categoria “Realiza”</h3>
+                <div class="chart-container chart-tall">
+                    <canvas id="gEvolucao"></canvas>
+                </div>
+            </div>
+
+            <div class="table-wrap">
+                <table class="evol-table">
+                    <thead>
+                        <tr><th>Habilidade</th><th>Maio/2026</th><th>Novembro/2026</th><th>Evolução (p.p.)</th></tr>
+                    </thead>
+                    <tbody>
+                        <tr><td>Leitura</td><td>23,0%</td><td>92,1%</td><td class="evol-up">+69,1</td></tr>
+                        <tr><td>Escrita</td><td>23,0%</td><td>90,5%</td><td class="evol-up">+67,5</td></tr>
+                        <tr><td>Oralidade</td><td>55,2%</td><td>93,3%</td><td class="evol-up">+38,1</td></tr>
+                        <tr><td>Pensamento lógico</td><td>50,0%</td><td>86,7%</td><td class="evol-up">+36,7</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <div id="b1" class="tab-content">
             <h2>
                 1º Bimestre — Indicadores de Aprendizagem
             </h2>
@@ -196,7 +232,43 @@
         ], 100, "%");
     }
 
+    const rotulosNasBarras = {
+        id: "rotulosNasBarras",
+        afterDatasetsDraw: function (chart) {
+            if (!chart.config.options.mostrarRotulos) return;
+            const ctx = chart.ctx;
+            ctx.save();
+            ctx.font = "600 12px sans-serif";
+            ctx.fillStyle = "#172033";
+            ctx.textAlign = "center";
+            chart.data.datasets.forEach(function (ds, i) {
+                chart.getDatasetMeta(i).data.forEach(function (barra, j) {
+                    ctx.fillText(ds.data[j].toFixed(1).replace(".", ",") + "%", barra.x, barra.y - 6);
+                });
+            });
+            ctx.restore();
+        }
+    };
+
+    function evolucao(id) {
+        const g = new Chart(document.getElementById(id), {
+            type: "bar",
+            plugins: [rotulosNasBarras],
+            data: {
+                labels: ["Leitura", "Escrita", "Oralidade", "Pensamento lógico"],
+                datasets: [
+                    { label: "Maio/2026", data: [23.0, 23.0, 55.2, 50.0], backgroundColor: "#F4C542", borderRadius: 8 },
+                    { label: "Novembro/2026", data: [92.1, 90.5, 93.3, 86.7], backgroundColor: "#4A90E2", borderRadius: 8 }
+                ]
+            },
+            options: Object.assign(opcoesBase(100, "%"), { mostrarRotulos: true, layout: { padding: { top: 24 } } })
+        });
+    }
+
     const construtores = {
+        evol: function () {
+            evolucao("gEvolucao");
+        },
         b1: function () {
             notas("b1Notas", [7.8, 9.3, 8.55], [7.9, 8.5, 8.2]);
         },
@@ -237,7 +309,7 @@
         garantirGraficos(nomeAba);
     }
 
-    garantirGraficos("b1");
+    garantirGraficos("evol");
 </script>
 
 </body>
