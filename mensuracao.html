@@ -37,8 +37,8 @@
 
     <section class="evaluation">
         <div class="tabs">
-            <button type="button" role="tab" aria-selected="true" class="tab active" onclick="mostrarAba('evol', this)">
-                Evolução da aprendizagem
+            <button type="button" role="tab" aria-selected="true" class="tab active" onclick="mostrarAba('inter', this)">
+                Avaliação interdimensional
             </button>
             <button type="button" role="tab" aria-selected="false" class="tab" onclick="mostrarAba('b1', this)">
                 1º Bimestre
@@ -49,28 +49,44 @@
             <button type="button" role="tab" aria-selected="false" class="tab" onclick="mostrarAba('b3', this)">
                 3º Bimestre
             </button>
-            <button type="button" role="tab" aria-selected="false" class="tab" onclick="mostrarAba('inter', this)">
-                Avaliação interdimensional
-            </button>
         </div>
 
-        <div id="evol" class="tab-content active">
+        <div id="inter" class="tab-content active">
             <h2>
-                Evolução da aprendizagem
+                Avaliação interdimensional
             </h2>
 
-            <p>
-                Comparativo das avaliações interdimensionais — categoria “Realiza” (maio/2026 e novembro/2026).
-            </p>
+            <div class="visao-toggle" role="group" aria-label="Escolher visualização">
+                <button type="button" class="visao-btn active" onclick="mostrarVisao('avaliacao', this)">Avaliação</button>
+                <button type="button" class="visao-btn" onclick="mostrarVisao('evolucao', this)">Evolução</button>
+            </div>
 
-            <div class="chart-box">
+            <div id="visao-avaliacao" class="visao active">
+                <p>
+                    2ª Avaliação (Novembro de 2026): percentual de crianças que realizam e que realizam
+                    parcialmente as habilidades de cada dimensão. Os dados demonstram avanços significativos e
+                    pontos de atenção em cada dimensão avaliada.
+                </p>
+                <div class="chart-grid">
+                <div class="chart-box"><h3>Leitura</h3><div class="chart-container"><canvas id="gLeitura"></canvas></div></div>
+                <div class="chart-box"><h3>Escrita</h3><div class="chart-container"><canvas id="gEscrita"></canvas></div></div>
+                <div class="chart-box"><h3>Pensamento</h3><div class="chart-container"><canvas id="gPensamento"></canvas></div></div>
+                <div class="chart-box"><h3>Oralidade</h3><div class="chart-container"><canvas id="gOralidade"></canvas></div></div>
+            </div>
+            </div>
+
+            <div id="visao-evolucao" class="visao">
+                <p>
+                    Evolução da aprendizagem: comparativo das avaliações interdimensionais, categoria “Realiza”
+                    (maio/2026 e novembro/2026).
+                </p>
+                <div class="chart-box">
                 <h3>Percentual de crianças na categoria “Realiza”</h3>
                 <div class="chart-container chart-tall">
                     <canvas id="gEvolucao"></canvas>
                 </div>
             </div>
-
-            <div class="table-wrap">
+                <div class="table-wrap">
                 <table class="evol-table">
                     <thead>
                         <tr><th>Habilidade</th><th>Maio/2026</th><th>Novembro/2026</th><th>Evolução (p.p.)</th></tr>
@@ -82,6 +98,7 @@
                         <tr><td>Pensamento lógico</td><td>50,0%</td><td>86,7%</td><td class="evol-up">+36,7</td></tr>
                     </tbody>
                 </table>
+            </div>
             </div>
         </div>
 
@@ -154,22 +171,6 @@
             </div>
         </div>
 
-        <div id="inter" class="tab-content">
-            <h2>
-                Avaliação interdimensional — 2ª Avaliação (Novembro de 2026)
-            </h2>
-
-            <p>
-                Percentual de crianças que realizam e que realizam parcialmente as habilidades de cada dimensão.
-                Os dados demonstram avanços significativos e pontos de atenção em cada dimensão avaliada.
-            </p>
-            <div class="chart-grid">
-                <div class="chart-box"><h3>Leitura</h3><div class="chart-container"><canvas id="gLeitura"></canvas></div></div>
-                <div class="chart-box"><h3>Escrita</h3><div class="chart-container"><canvas id="gEscrita"></canvas></div></div>
-                <div class="chart-box"><h3>Pensamento</h3><div class="chart-container"><canvas id="gPensamento"></canvas></div></div>
-                <div class="chart-box"><h3>Oralidade</h3><div class="chart-container"><canvas id="gOralidade"></canvas></div></div>
-            </div>
-        </div>
     </section>
 
     <div class="page-back">
@@ -309,7 +310,19 @@
         garantirGraficos(nomeAba);
     }
 
-    garantirGraficos("evol");
+    function mostrarVisao(nome, botao) {
+        document.querySelectorAll(".visao").forEach(function (v) {
+            v.classList.toggle("active", v.id === "visao-" + nome);
+        });
+        document.querySelectorAll(".visao-btn").forEach(function (b) {
+            b.classList.toggle("active", b === botao);
+        });
+        if (nome === "evolucao") {
+            garantirGraficos("evol");
+        }
+    }
+
+    garantirGraficos("inter");
 </script>
 
 </body>
