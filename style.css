@@ -2555,3 +2555,31 @@ form button:disabled { opacity: .6; cursor: wait; }
 
 /* Comentários sem faixa de título: dá espaço abaixo do cabeçalho */
 .comments-section { padding-top: 56px; }
+
+
+/* Paginação da área de comentários */
+.comment-pagination {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    align-items: center;
+    gap: 8px;
+    margin: 24px 0 8px;
+}
+.comment-pagination[hidden] { display: none; }
+.comment-pagination button {
+    border: 1px solid #d8dce5;
+    background: #ffffff;
+    color: #374151;
+    border-radius: 8px;
+    padding: 8px 12px;
+    font: inherit;
+    font-weight: 600;
+    cursor: pointer;
+}
+.comment-pagination button[aria-current="page"] {
+    background: #b60ee9;
+    border-color: #b60ee9;
+    color: #ffffff;
+}
+.comment-pagination button:disabled { opacity: .45; cursor: not-allowed; }

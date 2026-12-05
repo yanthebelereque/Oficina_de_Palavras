@@ -52,8 +52,8 @@
 
                     <div class="field">
                         <label for="cMensagem">Comentário</label>
-                        <textarea id="cMensagem" name="mensagem" rows="5" maxlength="600" placeholder="Escreva aqui..." required></textarea>
-                        <small class="form-hint"><span id="cContador">0</span>/600 · Não informe dados pessoais de crianças.</small>
+                        <textarea id="cMensagem" name="mensagem" rows="5" maxlength="200" placeholder="Escreva aqui..." required></textarea>
+                        <small class="form-hint"><span id="cContador">0</span>/200 · Não informe dados pessoais de crianças.</small>
                     </div>
 
                     <!-- campo-isca contra robôs: deve ficar vazio -->
@@ -66,13 +66,14 @@
 
             <div class="comment-list-wrap">
                 <div class="comment-list-head">
-                    
+                    <h2>O que estão dizendo</h2>
                     <span id="cTotal" class="comment-count" hidden></span>
                 </div>
                 <div id="listaComentarios" class="comment-list" aria-live="polite">
                     <div class="comment-skeleton"></div>
                     <div class="comment-skeleton"></div>
                 </div>
+                <nav id="paginacaoComentarios" class="comment-pagination" aria-label="Páginas de comentários" hidden></nav>
             </div>
 
         </div>
@@ -99,6 +100,10 @@
         const botao = document.getElementById("cEnviar");
         const msg = document.getElementById("cMensagem");
         const contador = document.getElementById("cContador");
+        const paginacao = document.getElementById("paginacaoComentarios");
+        const POR_PAGINA = 10;
+        let paginaAtual = 1;
+        let comentariosCarregados = [];
 
         msg.addEventListener("input", function () { contador.textContent = msg.value.length; });
 
@@ -131,15 +136,22 @@
 
         function render(itens) {
             const total = document.getElementById("cTotal");
-            if (!itens.length) {
+            comentariosCarregados = Array.isArray(itens) ? itens : [];
+            const quantidade = comentariosCarregados.length;
+            if (!quantidade) {
                 total.hidden = true;
+                paginacao.hidden = true;
+                paginacao.textContent = "";
                 vazio("Ainda não há comentários. Seja a primeira pessoa a comentar!", "💬");
                 return;
             }
+            const totalPaginas = Math.ceil(quantidade / POR_PAGINA);
+            paginaAtual = Math.min(Math.max(1, paginaAtual), totalPaginas);
             total.hidden = false;
-            total.textContent = itens.length + (itens.length === 1 ? " comentário" : " comentários");
+            total.textContent = quantidade + (quantidade === 1 ? " comentário" : " comentários");
             lista.textContent = "";
-            itens.forEach(function (c) {
+            const inicio = (paginaAtual - 1) * POR_PAGINA;
+            comentariosCarregados.slice(inicio, inicio + POR_PAGINA).forEach(function (c) {
                 const card = document.createElement("article");
                 card.className = "comment-card";
 
@@ -151,7 +163,6 @@
 
                 const corpo = document.createElement("div");
                 corpo.className = "comment-body";
-
                 const topo = document.createElement("div");
                 topo.className = "comment-top";
                 const nome = document.createElement("strong");
@@ -160,17 +171,35 @@
                 tag.className = "comment-tag";
                 tag.textContent = c.vinculo;
                 topo.append(nome, tag);
-
                 const texto = document.createElement("p");
-                texto.textContent = c.mensagem;          // textContent: nunca interpreta HTML
-
+                texto.textContent = c.mensagem;
                 const data = document.createElement("small");
                 data.textContent = formataData(c.criado_em);
-
                 corpo.append(topo, texto, data);
                 card.append(avatar, corpo);
                 lista.appendChild(card);
             });
+            paginacao.textContent = "";
+            paginacao.hidden = totalPaginas <= 1;
+            if (totalPaginas > 1) {
+                function botaoPagina(rotulo, destino, desabilitado, atual) {
+                    const b = document.createElement("button");
+                    b.type = "button";
+                    b.textContent = rotulo;
+                    b.disabled = desabilitado;
+                    if (atual) b.setAttribute("aria-current", "page");
+                    b.addEventListener("click", function () {
+                        paginaAtual = destino;
+                        render(comentariosCarregados);
+                    });
+                    paginacao.appendChild(b);
+                }
+                botaoPagina("Anterior", paginaAtual - 1, paginaAtual === 1, false);
+                for (let p = 1; p <= totalPaginas; p++) {
+                    botaoPagina(String(p), p, false, p === paginaAtual);
+                }
+                botaoPagina("Próxima", paginaAtual + 1, paginaAtual === totalPaginas, false);
+            }
         }
 
         function carregar() {
@@ -186,9 +215,9 @@
             status.className = "form-status";
             status.textContent = "";
             const dados = Object.fromEntries(new FormData(form));
-            if (dados.nome.trim().length < 2 || dados.mensagem.trim().length < 3) {
+            if (dados.nome.trim().length < 2 || dados.mensagem.trim().length < 3 || dados.mensagem.trim().length > 200) {
                 status.classList.add("erro");
-                status.textContent = "Preencha seu nome e o comentário.";
+                status.textContent = "Preencha seu nome e escreva um comentário de 3 a 200 caracteres.";
                 return;
             }
             botao.disabled = true;
@@ -198,6 +227,7 @@
                     status.textContent = (r && r.mensagem) || "Comentário enviado! Ele aparecerá após a aprovação.";
                     form.reset();
                     contador.textContent = "0";
+                    paginaAtual = 1;
                     carregar();
                 })
                 .catch(function (err) {

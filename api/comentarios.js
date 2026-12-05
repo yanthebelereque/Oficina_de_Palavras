@@ -8,7 +8,7 @@ module.exports = async function (req, res) {
         if (req.method === "GET") {
             // só comentários APROVADOS são públicos
             const r = await query(
-                "SELECT id, nome, vinculo, mensagem, criado_em FROM comentarios WHERE status='aprovado' ORDER BY id DESC LIMIT 100"
+                "SELECT id, nome, vinculo, mensagem, criado_em FROM comentarios WHERE status='aprovado' ORDER BY id DESC"
             );
             return U.responder(res, 200, r.rows);
         }
@@ -16,7 +16,9 @@ module.exports = async function (req, res) {
         const b = U.corpo(req);
         if (b.site) return U.responder(res, 201, { ok: true });      // campo-isca preenchido = robô
         const nome = U.limpa(b.nome, 60);
-        const mensagem = U.limpaTexto(b.mensagem, 600);
+        const mensagemOriginal = String(b.mensagem == null ? "" : b.mensagem).replace(/\r/g, "").trim();
+        if (mensagemOriginal.length > 200) return U.responder(res, 400, { erro: "O comentário deve ter no máximo 200 caracteres." });
+        const mensagem = U.limpaTexto(mensagemOriginal, 200);
         const vinculo = U.VINCULOS.includes(b.vinculo) ? b.vinculo : "Outro";
         if (nome.length < 2) return U.responder(res, 400, { erro: "Informe seu nome." });
         if (mensagem.length < 3) return U.responder(res, 400, { erro: "Escreva seu comentário." });
