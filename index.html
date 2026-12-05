@@ -11,15 +11,16 @@
 
 <header class="header">
 
-<a class="logo" href="site.html#inicio">Oficina de Palavras</a>
+<a class="logo" href="index.html#inicio">Oficina de Palavras</a>
 
 <nav class="nav" aria-label="Navegação principal">
-        <a href="site.html#inicio">Início</a>
-        <a href="site.html#projeto">O Projeto</a>
-        <a href="site.html#atividades">Atividades</a>
-        <a href="site.html#objetivos">Objetivos</a>
+        <a href="index.html#inicio">Início</a>
+        <a href="index.html#projeto">O Projeto</a>
+        <a href="index.html#atividades">Atividades</a>
+        <a href="index.html#objetivos">Objetivos</a>
         <a href="mensuracao.html">Mensuração</a>
         <a href="https://docs.google.com/document/d/1_jxLa9VTIDt8zcWtArrGOT3ulajg-w8ZWCOqdwu13_I/edit?usp=drivesdk" target="_blank" rel="noopener noreferrer">Sequência Didática</a>
+        <a href="comentarios.html">Comentários</a>
     </nav>
 
 </header>
@@ -113,13 +114,7 @@
         a realidade, formando sujeitos capazes de olhar para além de seu próprio contexto
         </p>
 
-        <p class="project-continuation">
-        O projeto <strong>Oficina de Palavras</strong> nasceu da compreensão de que alfabetizar vai além de ensinar a ler
-        e escrever: é possibilitar que a criança descubra o mundo, desenvolva sua criatividade, expresse seus
-        sentimentos e seja protagonista da própria aprendizagem. Mais do que um projeto de leitura, constituiu-se como
-        uma proposta de formação integral, interdisciplinar e interdimensional, que ultrapassou os limites da sala de
-        aula e mobilizou toda a comunidade escolar.
-        </p>
+       
 
     </div>
 
@@ -229,10 +224,7 @@
 
     <div class="section-title">
 
-        <span class="small-title">
-            OBJETIVO
-        </span>
-
+      
         <h2>
             O que queremos desenvolver?
         </h2>
@@ -306,31 +298,30 @@
 
     <div class="section-title">
 
-        <span class="small-title">
-            CONTATO
-        </span>
+       
 
         <h2>
             Fale conosco
         </h2>
 
-        <p>
-            Entre em contato para saber mais sobre o projeto.
-        </p>
 
     </div>
 
-    <form>
+    <form id="formContato" novalidate>
 
-        <input type="text" placeholder="Seu nome" required>
+        <input type="text" name="nome" placeholder="Seu nome" maxlength="80" required>
 
-        <input type="email" placeholder="Seu e-mail" required>
+        <input type="email" name="email" placeholder="Seu e-mail" maxlength="120" required>
 
-        <textarea rows="5" placeholder="Sua mensagem" required></textarea>
+        <textarea name="mensagem" rows="5" placeholder="Sua mensagem" maxlength="2000" required></textarea>
+
+        <input class="hp" type="text" name="site" tabindex="-1" autocomplete="off" aria-hidden="true">
 
         <button type="submit">
             Enviar mensagem
         </button>
+
+        <p id="statusContato" class="form-status" role="status" aria-live="polite"></p>
 
     </form>
 
@@ -350,7 +341,32 @@
 
 </footer>
 
+<script src="api.js"></script>
 <script src="script.js"></script>
+<script>
+    (function () {
+        const form = document.getElementById("formContato");
+        const status = document.getElementById("statusContato");
+        form.addEventListener("submit", function (e) {
+            e.preventDefault();
+            status.className = "form-status";
+            const dados = Object.fromEntries(new FormData(form));
+            const botao = form.querySelector("button");
+            botao.disabled = true;
+            window.oficinaEnviar("/api/contato", dados)
+                .then(function (r) {
+                    status.classList.add("ok");
+                    status.textContent = (r && r.mensagem) || "Mensagem enviada!";
+                    form.reset();
+                })
+                .catch(function (err) {
+                    status.classList.add("erro");
+                    status.textContent = err.message;
+                })
+                .finally(function () { botao.disabled = false; });
+        });
+    })();
+</script>
 
 </body>
 </html>

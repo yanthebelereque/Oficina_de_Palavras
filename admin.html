@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="robots" content="noindex, nofollow">
+    <title>Moderação - Oficina de Palavras</title>
+    <link rel="stylesheet" href="style.css">
+    <style>
+        .adm { max-width: 900px; margin: 0 auto; padding: 40px 6% 60px; }
+        .adm h1 { margin: 0 0 6px; color: #172033; }
+        .adm-login { display: flex; gap: 10px; margin: 18px 0; }
+        .adm-login input { flex: 1; }
+        .adm-login button, .adm-tabs button, .adm-acoes button {
+            border: 0; border-radius: 9px; padding: 10px 16px; font: inherit; font-weight: 700; cursor: pointer;
+        }
+        .adm-login button { background: #2563eb; color: #fff; }
+        .adm-tabs { display: flex; flex-wrap: wrap; gap: 8px; margin: 18px 0; }
+        .adm-tabs button { background: #f1f5f9; color: #475569; }
+        .adm-tabs button.active { background: #2563eb; color: #fff; }
+        .adm-item { padding: 16px 18px; margin-bottom: 12px; border: 1px solid #e5e7eb; border-radius: 12px; background: #fff; }
+        .adm-item p { margin: 6px 0; white-space: pre-wrap; overflow-wrap: anywhere; color: #374151; }
+        .adm-item small { color: #8a94a0; }
+        .adm-acoes { display: flex; gap: 8px; margin-top: 10px; }
+        .ok-btn { background: #16a34a; color: #fff; }
+        .no-btn { background: #f59e0b; color: #fff; }
+        .del-btn { background: #dc2626; color: #fff; }
+        .adm-msg { color: #b91c1c; font-weight: 600; min-height: 22px; }
+    </style>
+</head>
+<body>
+<main class="adm">
+    <h1>Moderação</h1>
+    <p>Área restrita: oculte ou exclua comentários indesejados e leia as mensagens do Fale conosco.</p>
+
+    <div class="adm-login">
+        <input id="token" type="password" placeholder="Senha de administração (ADMIN_TOKEN)" autocomplete="current-password">
+        <button id="entrar" type="button">Entrar</button>
+    </div>
+    <p id="msg" class="adm-msg"></p>
+
+    <div id="painel" hidden>
+        <div class="adm-tabs" id="abas">
+            <button type="button" data-v="aprovado" class="active">Publicados</button>
+            <button type="button" data-v="pendente">Pendentes</button>
+            <button type="button" data-v="rejeitado">Ocultos</button>
+            <button type="button" data-v="contatos">Fale conosco</button>
+        </div>
+        <div id="itens"></div>
+    </div>
+</main>
+
+<script src="api.js"></script>
+<script>
+(function () {
+    let token = "";
+    let visao = "aprovado";
+    const $ = function (id) { return document.getElementById(id); };
+
+    function chamar(caminho, metodo) {
+        return window.oficinaApi(caminho, { method: metodo || "GET", headers: { "x-admin-token": token } });
+    }
+    function botao(rotulo, classe, acao) {
+        const b = document.createElement("button");
+        b.type = "button"; b.className = classe; b.textContent = rotulo;
+        b.addEventListener("click", function () {
+            if (rotulo === "Excluir" && !window.confirm("Excluir de vez? Isso não pode ser desfeito.")) return;
+            acao().then(carregar).catch(function (e) { $("msg").textContent = e.message; });
+        });
+        return b;
+    }
+    function item(titulo, sub, texto, data, acoes) {
+        const d = document.createElement("div"); d.className = "adm-item";
+        const t = document.createElement("strong"); t.textContent = titulo;
+        const s = document.createElement("small"); s.textContent = " · " + sub;
+        const p = document.createElement("p"); p.textContent = texto;
+        const dt = document.createElement("small"); dt.textContent = data + " (UTC)";
+        const a = document.createElement("div"); a.className = "adm-acoes";
+        acoes.forEach(function (x) { a.appendChild(x); });
+        d.append(t, s, p, dt, a);
+        return d;
+    }
+    function carregar() {
+        const alvo = $("itens");
+        const url = visao === "contatos" ? "/api/admin/contatos" : "/api/admin/comentarios?status=" + visao;
+        chamar(url).then(function (lista) {
+            $("msg").textContent = "";
+            $("painel").hidden = false;
+            alvo.textContent = "";
+            if (!lista.length) { alvo.textContent = "Nada por aqui."; return; }
+            lista.forEach(function (c) {
+                if (visao === "contatos") {
+                    const acoes = [];
+                    if (!c.lido) acoes.push(botao("Marcar como lida", "ok-btn", function () { return chamar("/api/admin/contatos/" + c.id + "/lido", "POST"); }));
+                    acoes.push(botao("Excluir", "del-btn", function () { return chamar("/api/admin/contatos/" + c.id, "DELETE"); }));
+                    alvo.appendChild(item(c.nome, c.email + (c.lido ? " · lida" : " · NOVA"), c.mensagem, c.criado_em, acoes));
+                } else {
+                    const acoes = [];
+                    if (c.status !== "aprovado") acoes.push(botao("Publicar", "ok-btn", function () { return chamar("/api/admin/comentarios/" + c.id + "/aprovar", "POST"); }));
+                    if (c.status !== "rejeitado") acoes.push(botao("Ocultar", "no-btn", function () { return chamar("/api/admin/comentarios/" + c.id + "/rejeitar", "POST"); }));
+                    acoes.push(botao("Excluir", "del-btn", function () { return chamar("/api/admin/comentarios/" + c.id, "DELETE"); }));
+                    alvo.appendChild(item(c.nome, c.vinculo, c.mensagem, c.criado_em, acoes));
+                }
+            });
+        }).catch(function (e) { $("msg").textContent = e.message; $("painel").hidden = true; });
+    }
+    $("entrar").addEventListener("click", function () { token = $("token").value; carregar(); });
+    $("token").addEventListener("keydown", function (e) { if (e.key === "Enter") { token = $("token").value; carregar(); } });
+    $("abas").addEventListener("click", function (e) {
+        const b = e.target.closest("button"); if (!b) return;
+        visao = b.dataset.v;
+        document.querySelectorAll("#abas button").forEach(function (x) { x.classList.toggle("active", x === b); });
+        carregar();
+    });
+})();
+</script>
+</body>
+</html>

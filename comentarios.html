@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Comentários - Oficina de Palavras</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+<header class="header">
+    <a class="logo" href="index.html#inicio">Oficina de Palavras</a>
+
+<nav class="nav" aria-label="Navegação principal">
+        <a href="index.html#inicio">Início</a>
+        <a href="index.html#projeto">O Projeto</a>
+        <a href="index.html#atividades">Atividades</a>
+        <a href="index.html#objetivos">Objetivos</a>
+        <a href="mensuracao.html">Mensuração</a>
+        <a href="https://docs.google.com/document/d/1_jxLa9VTIDt8zcWtArrGOT3ulajg-w8ZWCOqdwu13_I/edit?usp=drivesdk" target="_blank" rel="noopener noreferrer">Sequência Didática</a>
+        <a href="comentarios.html" class="active" aria-current="page">Comentários</a>
+    </nav>
+</header>
+
+<main>
+    <section class="comments-section">
+        <div class="comments-layout">
+
+            <aside class="comment-side">
+                <form id="formComentario" class="comment-form" novalidate>
+                    <h2>Deixe seu comentário</h2>
+                    <p class="comment-note">
+                        <span aria-hidden="true">💬</span>
+                        Seja respeitoso(a). Comentários inadequados podem ser removidos pela equipe.
+                    </p>
+
+                    <div class="field">
+                        <label for="cNome">Seu nome</label>
+                        <input id="cNome" name="nome" type="text" maxlength="60" placeholder="Como quer ser identificado(a)" required>
+                    </div>
+
+                    <div class="field">
+                        <label for="cVinculo">Quem é você?</label>
+                        <select id="cVinculo" name="vinculo">
+                            <option>Família</option>
+                            <option>Professor(a)</option>
+                            <option>Gestão escolar</option>
+                            <option>Comunidade</option>
+                            <option>Outro</option>
+                        </select>
+                    </div>
+
+                    <div class="field">
+                        <label for="cMensagem">Comentário</label>
+                        <textarea id="cMensagem" name="mensagem" rows="5" maxlength="600" placeholder="Escreva aqui..." required></textarea>
+                        <small class="form-hint"><span id="cContador">0</span>/600 · Não informe dados pessoais de crianças.</small>
+                    </div>
+
+                    <!-- campo-isca contra robôs: deve ficar vazio -->
+                    <input class="hp" type="text" name="site" tabindex="-1" autocomplete="off" aria-hidden="true">
+
+                    <button type="submit" id="cEnviar">Enviar comentário</button>
+                    <p id="cStatus" class="form-status" role="status" aria-live="polite"></p>
+                </form>
+            </aside>
+
+            <div class="comment-list-wrap">
+                <div class="comment-list-head">
+                    
+                    <span id="cTotal" class="comment-count" hidden></span>
+                </div>
+                <div id="listaComentarios" class="comment-list" aria-live="polite">
+                    <div class="comment-skeleton"></div>
+                    <div class="comment-skeleton"></div>
+                </div>
+            </div>
+
+        </div>
+    </section>
+
+    <div class="page-back">
+        <a href="index.html" class="btn">← Voltar para o início</a>
+    </div>
+</main>
+
+<footer class="footer">
+    <p>
+        Educação, criatividade e aprendizagem.
+    </p>
+    <span>© 2026 Todos os direitos reservados.</span>
+</footer>
+
+<script src="api.js"></script>
+<script>
+    (function () {
+        const form = document.getElementById("formComentario");
+        const lista = document.getElementById("listaComentarios");
+        const status = document.getElementById("cStatus");
+        const botao = document.getElementById("cEnviar");
+        const msg = document.getElementById("cMensagem");
+        const contador = document.getElementById("cContador");
+
+        msg.addEventListener("input", function () { contador.textContent = msg.value.length; });
+
+        function formataData(texto) {
+            const t = String(texto);
+            const d = new Date(/(Z|[+-]\d\d:?\d\d)$/.test(t) ? t : t.replace(" ", "T") + "Z");
+            return isNaN(d) ? "" : d.toLocaleDateString("pt-BR", { day: "2-digit", month: "long", year: "numeric" });
+        }
+
+        const CORES = ["#2563eb", "#10b981", "#f59e0b", "#ec4899", "#8b5cf6", "#0ea5e9"];
+
+        function cor(nome) {
+            let h = 0;
+            for (let i = 0; i < nome.length; i++) { h = (h * 31 + nome.charCodeAt(i)) >>> 0; }
+            return CORES[h % CORES.length];
+        }
+
+        function vazio(texto, icone) {
+            lista.textContent = "";
+            const box = document.createElement("div");
+            box.className = "comment-empty";
+            const i = document.createElement("span");
+            i.setAttribute("aria-hidden", "true");
+            i.textContent = icone;
+            const p = document.createElement("p");
+            p.textContent = texto;
+            box.append(i, p);
+            lista.appendChild(box);
+        }
+
+        function render(itens) {
+            const total = document.getElementById("cTotal");
+            if (!itens.length) {
+                total.hidden = true;
+                vazio("Ainda não há comentários. Seja a primeira pessoa a comentar!", "💬");
+                return;
+            }
+            total.hidden = false;
+            total.textContent = itens.length + (itens.length === 1 ? " comentário" : " comentários");
+            lista.textContent = "";
+            itens.forEach(function (c) {
+                const card = document.createElement("article");
+                card.className = "comment-card";
+
+                const avatar = document.createElement("div");
+                avatar.className = "comment-avatar";
+                avatar.style.background = cor(c.nome);
+                avatar.textContent = (c.nome.trim().charAt(0) || "?").toUpperCase();
+                avatar.setAttribute("aria-hidden", "true");
+
+                const corpo = document.createElement("div");
+                corpo.className = "comment-body";
+
+                const topo = document.createElement("div");
+                topo.className = "comment-top";
+                const nome = document.createElement("strong");
+                nome.textContent = c.nome;
+                const tag = document.createElement("span");
+                tag.className = "comment-tag";
+                tag.textContent = c.vinculo;
+                topo.append(nome, tag);
+
+                const texto = document.createElement("p");
+                texto.textContent = c.mensagem;          // textContent: nunca interpreta HTML
+
+                const data = document.createElement("small");
+                data.textContent = formataData(c.criado_em);
+
+                corpo.append(topo, texto, data);
+                card.append(avatar, corpo);
+                lista.appendChild(card);
+            });
+        }
+
+        function carregar() {
+            window.oficinaApi("/api/comentarios")
+                .then(render)
+                .catch(function () {
+                    vazio("Os comentários não puderam ser carregados agora.", "⚠️");
+                });
+        }
+
+        form.addEventListener("submit", function (e) {
+            e.preventDefault();
+            status.className = "form-status";
+            status.textContent = "";
+            const dados = Object.fromEntries(new FormData(form));
+            if (dados.nome.trim().length < 2 || dados.mensagem.trim().length < 3) {
+                status.classList.add("erro");
+                status.textContent = "Preencha seu nome e o comentário.";
+                return;
+            }
+            botao.disabled = true;
+            window.oficinaEnviar("/api/comentarios", dados)
+                .then(function (r) {
+                    status.classList.add("ok");
+                    status.textContent = (r && r.mensagem) || "Comentário enviado! Ele aparecerá após a aprovação.";
+                    form.reset();
+                    contador.textContent = "0";
+                    carregar();
+                })
+                .catch(function (err) {
+                    status.classList.add("erro");
+                    status.textContent = err.message;
+                })
+                .finally(function () { botao.disabled = false; });
+        });
+
+        carregar();
+    })();
+</script>
+</body>
+</html>
