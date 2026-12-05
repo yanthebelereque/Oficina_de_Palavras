@@ -56,6 +56,16 @@
                         <small class="form-hint"><span id="cContador">0</span>/200 · Não informe dados pessoais de crianças.</small>
                     </div>
 
+                    <div class="field">
+                        <label for="cFoto">Anexar uma foto (opcional)</label>
+                        <input id="cFoto" name="foto" type="file" accept="image/jpeg,image/png,image/webp">
+                        <small class="form-hint">JPG, PNG ou WebP. A imagem será reduzida para facilitar o envio.</small>
+                        <div id="cFotoPreview" class="comment-photo-preview" hidden>
+                            <img id="cFotoImg" alt="Prévia da foto anexada">
+                            <button type="button" id="cFotoRemover" class="photo-remove">Remover foto</button>
+                        </div>
+                    </div>
+
                     <!-- campo-isca contra robôs: deve ficar vazio -->
                     <input class="hp" type="text" name="site" tabindex="-1" autocomplete="off" aria-hidden="true">
 
@@ -66,7 +76,6 @@
 
             <div class="comment-list-wrap">
                 <div class="comment-list-head">
-                    <h2>O que estão dizendo</h2>
                     <span id="cTotal" class="comment-count" hidden></span>
                 </div>
                 <div id="listaComentarios" class="comment-list" aria-live="polite">
@@ -100,6 +109,10 @@
         const botao = document.getElementById("cEnviar");
         const msg = document.getElementById("cMensagem");
         const contador = document.getElementById("cContador");
+        const campoFoto = document.getElementById("cFoto");
+        const fotoPreview = document.getElementById("cFotoPreview");
+        const fotoImg = document.getElementById("cFotoImg");
+        let fotoDataUrl = "";
         const paginacao = document.getElementById("paginacaoComentarios");
         const POR_PAGINA = 10;
         let paginaAtual = 1;
@@ -175,7 +188,16 @@
                 texto.textContent = c.mensagem;
                 const data = document.createElement("small");
                 data.textContent = formataData(c.criado_em);
-                corpo.append(topo, texto, data);
+                corpo.append(topo, texto);
+                if (c.foto) {
+                    const foto = document.createElement("img");
+                    foto.className = "comment-photo";
+                    foto.src = c.foto;
+                    foto.alt = "Foto anexada ao comentário de " + c.nome;
+                    foto.loading = "lazy";
+                    corpo.appendChild(foto);
+                }
+                corpo.appendChild(data);
                 card.append(avatar, corpo);
                 lista.appendChild(card);
             });
@@ -210,6 +232,57 @@
                 });
         }
 
+        function comprimirFoto(arquivo) {
+            return new Promise(function (resolve, reject) {
+                if (!arquivo) return resolve("");
+                if (!/^image\/(jpeg|png|webp)$/.test(arquivo.type)) {
+                    return reject(new Error("Escolha uma imagem JPG, PNG ou WebP."));
+                }
+                const leitor = new FileReader();
+                leitor.onerror = function () { reject(new Error("Não foi possível ler a foto.")); };
+                leitor.onload = function () {
+                    const imagem = new Image();
+                    imagem.onerror = function () { reject(new Error("A foto não pôde ser aberta.")); };
+                    imagem.onload = function () {
+                        const max = 1200;
+                        const escala = Math.min(1, max / Math.max(imagem.width, imagem.height));
+                        const canvas = document.createElement("canvas");
+                        canvas.width = Math.max(1, Math.round(imagem.width * escala));
+                        canvas.height = Math.max(1, Math.round(imagem.height * escala));
+                        const ctx = canvas.getContext("2d");
+                        ctx.drawImage(imagem, 0, 0, canvas.width, canvas.height);
+                        const resultado = canvas.toDataURL("image/jpeg", 0.78);
+                        if (resultado.length > 1700000) return reject(new Error("A foto ficou muito grande. Escolha uma imagem menor."));
+                        resolve(resultado);
+                    };
+                    imagem.src = leitor.result;
+                };
+                leitor.readAsDataURL(arquivo);
+            });
+        }
+
+        campoFoto.addEventListener("change", function () {
+            const arquivo = campoFoto.files && campoFoto.files[0];
+            fotoDataUrl = "";
+            fotoPreview.hidden = true;
+            if (!arquivo) return;
+            comprimirFoto(arquivo).then(function (dados) {
+                fotoDataUrl = dados;
+                fotoImg.src = dados;
+                fotoPreview.hidden = false;
+            }).catch(function (err) {
+                campoFoto.value = "";
+                status.className = "form-status erro";
+                status.textContent = err.message;
+            });
+        });
+        document.getElementById("cFotoRemover").addEventListener("click", function () {
+            campoFoto.value = "";
+            fotoDataUrl = "";
+            fotoImg.removeAttribute("src");
+            fotoPreview.hidden = true;
+        });
+
         form.addEventListener("submit", function (e) {
             e.preventDefault();
             status.className = "form-status";
@@ -221,11 +294,15 @@
                 return;
             }
             botao.disabled = true;
+            dados.foto = fotoDataUrl;
             window.oficinaEnviar("/api/comentarios", dados)
                 .then(function (r) {
                     status.classList.add("ok");
                     status.textContent = (r && r.mensagem) || "Comentário enviado! Ele aparecerá após a aprovação.";
                     form.reset();
+                    fotoDataUrl = "";
+                    fotoPreview.hidden = true;
+                    fotoImg.removeAttribute("src");
                     contador.textContent = "0";
                     paginaAtual = 1;
                     carregar();

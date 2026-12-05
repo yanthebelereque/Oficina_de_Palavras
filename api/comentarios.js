@@ -8,7 +8,7 @@ module.exports = async function (req, res) {
         if (req.method === "GET") {
             // só comentários APROVADOS são públicos
             const r = await query(
-                "SELECT id, nome, vinculo, mensagem, criado_em FROM comentarios WHERE status='aprovado' ORDER BY id DESC"
+                "SELECT id, nome, vinculo, mensagem, foto, criado_em FROM comentarios WHERE status='aprovado' ORDER BY id DESC"
             );
             return U.responder(res, 200, r.rows);
         }
@@ -20,12 +20,20 @@ module.exports = async function (req, res) {
         if (mensagemOriginal.length > 200) return U.responder(res, 400, { erro: "O comentário deve ter no máximo 200 caracteres." });
         const mensagem = U.limpaTexto(mensagemOriginal, 200);
         const vinculo = U.VINCULOS.includes(b.vinculo) ? b.vinculo : "Outro";
+        let foto = null;
+        if (b.foto) {
+            const imagem = String(b.foto);
+            if (!/^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(imagem) || imagem.length > 1700000) {
+                return U.responder(res, 400, { erro: "A foto é inválida ou muito grande. Tente outra imagem." });
+            }
+            foto = imagem;
+        }
         if (nome.length < 2) return U.responder(res, 400, { erro: "Informe seu nome." });
         if (mensagem.length < 3) return U.responder(res, 400, { erro: "Escreva seu comentário." });
         const manual = U.aprovacaoManual();
         await query(
-            "INSERT INTO comentarios (nome, vinculo, mensagem, status) VALUES ($1,$2,$3,$4)",
-            [nome, vinculo, mensagem, manual ? "pendente" : "aprovado"]
+            "INSERT INTO comentarios (nome, vinculo, mensagem, foto, status) VALUES ($1,$2,$3,$4,$5)",
+            [nome, vinculo, mensagem, foto, manual ? "pendente" : "aprovado"]
         );
         U.responder(res, 201, {
             ok: true,
